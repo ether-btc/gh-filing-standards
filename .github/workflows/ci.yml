@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate SKILL.md exists
+        run: test -f SKILL.md
+
+      - name: Validate deps.yaml exists
+        run: test -f deps.yaml
+
+      - name: Validate required directories
+        run: |
+          test -d .github/workflows
+          test -d scripts || true
+          test -d references || true

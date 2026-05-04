@@ -1,0 +1,17 @@
+# Dependencies and skill references for gh-filing-standards
+name: gh-filing-standards
+version: 1.0
+
+tags:
+  - github
+  - quality-gates
+  - verification
+  - delegation
+  - github-workflow
+
+related_skills:
+  - subagent-briefing
+  - delegation-verify
+  - github-activity-registry
+
+dependencies: []
