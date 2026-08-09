@@ -96,18 +96,29 @@ The following filings ALWAYS require dual-review (Tech Lead + SE) before submiss
 
 ## Pre-Flight Script Usage
 
+**Status: the pre-flight script is not yet shipped.** The examples below describe the intended interface; the actual `scripts/gh-pre-flight.py` and the `references/*.md` templates referenced in the "Skill Files" section do not currently exist in this repo. Apply the checklist manually until they are implemented:
+
 ```bash
-# Verify a specific file:line claim
+# INTENDED interface (not yet implemented)
 python3 gh-pre-flight.py --repo owner/repo --file src/session/learn.rs --line 40 --claim "unwrap() call on toml parse"
-
-# Verify a code pattern exists
 python3 gh-pre-flight.py --repo owner/repo --search "unwrap.*toml::from_str" --type pattern
-
-# Check if issue title format is valid
 python3 gh-pre-flight.py --title "session/learn.rs:40 — unwrap() on TOML parse causes panic" --check-format
 ```
 
-Exit codes:
+**Manual pre-flight (recommended until the script ships):**
+
+```bash
+# Verify file:line claim exists
+gh api repos/owner/repo/contents/path/to/file.py | jq -r '.content' | base64 -d | sed -n '40p'
+
+# Verify file exists in target repo
+gh api repos/owner/repo/contents/path/to/file.py
+
+# Check issue title format
+# (eyeball: file:line — description for bugs, [Question] / [Feature] prefix for questions/features)
+```
+
+Exit codes (intended, not yet implemented):
 - `0` — Evidence verified, filing cleared
 - `1` — Evidence missing or unverifiable, filing BLOCKED
 - `2` — Formatting issue (warning, not blocking)
@@ -150,11 +161,15 @@ GITHUB_FILING:
 ## Skill Files
 
 - `SKILL.md` — This file
-- `scripts/gh-pre-flight.py` — Pre-flight verification script (run BEFORE any `gh issue create` or `gh pr create`)
-- `references/issue-template.md` — Standard issue body template (Evidence, Reproduction, Impact, Suggested Fix)
-- `references/pr-template.md` — Standard PR body template
-- `references/incident-fajarhide-omni-71.md` — **Required reading:** real-world cautionary tale of a hallucinated filing that was rejected by the repo owner; demonstrates exactly what this skill prevents
+- `scripts/gh-pre-flight.py` — **NOT YET IMPLEMENTED.** Pre-flight verification script (intended to run BEFORE any `gh issue create` or `gh pr create`). Use the manual checklist in the "Pre-Flight Script Usage" section until it ships.
+- `references/issue-template.md` — **NOT YET IMPLEMENTED.** Standard issue body template (Evidence, Reproduction, Impact, Suggested Fix). Follow the template structure inline in the "Issue Bodies" section above.
+- `references/pr-template.md` — **NOT YET IMPLEMENTED.** Standard PR body template.
+- `references/incident-fajarhide-omni-71.md` — **NOT YET IMPLEMENTED.** Required reading: real-world cautionary tale of a hallucinated filing that was rejected by the repo owner; demonstrates exactly what this skill prevents.
 
 ## Required Reading Before Any Filing
 
-Before filing any issue or PR, read `references/incident-fajarhide-omni-71.md`. This is the canonical example of what happens when gh-filing-standards are not followed — and what motivated this skill's existence.
+The "cautionary tale" required-reading file (`references/incident-fajarhide-omni-71.md`) has not been added to this repo yet. Until it ships, the key principles to internalize are:
+
+1. **Every file:line citation must be verified against the live code** before filing — drift between your cached view and the current main is the #1 hallucination vector.
+2. **The 4-section body format (Evidence, Reproduction, Impact, Suggested Fix)** is the minimum bar; omitting any section is a signal the filing is premature.
+3. **Tier 1 claims (inferred, not runtime-confirmed) must be prefixed `[UNVERIFIED]`** and flagged for dual-review.
